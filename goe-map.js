@@ -3,72 +3,106 @@
  * Copyright 2019 Google LLC. All Rights Reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
-let map;
 
+let map;
+let infowindow;
+
+/**
+ * Helper function to format county information
+ * @param {google.maps.Data.Feature} feature - The GeoJSON feature
+ * @returns {string} Formatted county information
+ */
+function formatCountyInfo(feature) {
+  const province = feature.getProperty("PROV");
+  const comarca = feature.getProperty("COM");
+  const code = feature.getProperty("COD_PROV_C");
+  return `${province} - ${comarca} (${code})`;
+}
+
+/**
+ * Show loading indicator
+ */
+function showLoading() {
+  const infoBox = document.getElementById("info-box");
+  infoBox.textContent = "Karte wird geladen...";
+  infoBox.style.opacity = "0.7";
+}
+
+/**
+ * Hide loading indicator
+ */
+function hideLoading() {
+  const infoBox = document.getElementById("info-box");
+  infoBox.textContent = "Bewege die Maus über eine Region";
+  infoBox.style.opacity = "1";
+}
+
+/**
+ * Initialize the Google Map with Spanish counties
+ */
 function initMap() {
+  // Show loading indicator
+  showLoading();
+
+  // Create map instance
   map = new google.maps.Map(document.getElementById("map"), {
     zoom: 6,
     center: { lat: 40, lng: -4 },
+    mapTypeControl: true,
+    streetViewControl: false,
   });
-  // Load GeoJSON.
+
+  // Create InfoWindow instance
+  infowindow = new google.maps.InfoWindow();
+
+  // Load GeoJSON with error handling
   map.data.loadGeoJson(
-    "https://gorrthegod.github.io/goe/es_counties_simplify.json"
+    "https://gorrthegod.github.io/goe/es_counties_simplify.json",
+    null,
+    (features) => {
+      if (!features || features.length === 0) {
+        console.error("Keine Features geladen");
+        document.getElementById("info-box").textContent = "Fehler beim Laden der Karte";
+        return;
+      }
+      console.log(`${features.length} Regionen erfolgreich geladen`);
+      hideLoading();
+    }
   );
-  // Set the stroke width, and fill color for each polygon
+
+  // Set default style for polygons
   map.data.setStyle({
     fillColor: "green",
+    fillOpacity: 0.5,
+    strokeColor: "#2d5016",
     strokeWeight: 1,
   });
-  
-// When the user hovers, tempt them to click by outlining the letters.
-// Call revertStyle() to remove all overrides. This will use the style rules
-// defined in the function passed to setStyle()
-// set INFOBOX too
+
+  // Mouseover event: Highlight county and show info
   map.data.addListener("mouseover", (event) => {
-    document.getElementById("info-box").textContent = event.feature.getProperty("PROV") + " - " + event.feature.getProperty("COM") + " (" + event.feature.getProperty("COD_PROV_C") + ")" ;
-  
+    const infoBox = document.getElementById("info-box");
+    infoBox.textContent = formatCountyInfo(event.feature);
+
     map.data.revertStyle();
-    map.data.overrideStyle(event.feature, {strokeWeight: 3,fillColor:"RED"});
-  
+    map.data.overrideStyle(event.feature, {
+      strokeWeight: 3,
+      fillColor: "red",
+      fillOpacity: 0.7,
+    });
   });
-  
 
-map.data.addListener('mouseout', function(event) {
-  map.data.revertStyle();
-}); 
-  
-  var infowindow = new google.maps.InfoWindow();
-                
-  map.data.addListener('click', function(event) {
-              let state =       event.feature.getProperty("PROV") + " - " + event.feature.getProperty("COM") + " (" + event.feature.getProperty("COD_PROV_C") + ")";
-              let html = state; // combine state name with a label
-              infowindow.setContent(html); // show the html variable in the infowindow
-              infowindow.setPosition(event.latLng); // anchor the infowindow at the marker
-              // infowindow.setOptions({pixelOffset: new google.maps.Size(0,-30)}); // move the infowindow up slightly to the top of the marker icon
-              infowindow.open(map);
+  // Mouseout event: Revert to default style
+  map.data.addListener("mouseout", () => {
+    map.data.revertStyle();
   });
-  
-  
-  // Color each letter gray. Change the color when the isColorful property
-// is set to true.
-map.data.setStyle(function(feature) {
-  var color = 'gray';
-  if (feature.getProperty('isColorful')) {
-    color = "red";
-  }
-  return /** @type {!google.maps.Data.StyleOptions} */({
-    fillColor: color,
-    strokeColor: color,
-    strokeWeight: 1
-  });
-});
 
-// When the user clicks, set 'isColorful', changing the color of the letters.
-/** map.data.addListener('click', function(event) {
-  event.feature.setProperty('isColorful', true);
-}); **/
-  
-  
+  // Click event: Show popup with county information
+  map.data.addListener("click", (event) => {
+    const countyInfo = formatCountyInfo(event.feature);
+    infowindow.setContent(`<div style="padding: 5px; font-weight: bold;">${countyInfo}</div>`);
+    infowindow.setPosition(event.latLng);
+    infowindow.open(map);
+  });
 }
 
 window.initMap = initMap;

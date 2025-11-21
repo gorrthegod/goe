@@ -4,24 +4,31 @@
  Copyright 2019 Google LLC. All Rights Reserved.
  SPDX-License-Identifier: Apache-2.0
 -->
-<html>
+<html lang="de">
 
   <head>
-    <title>Data Layer: Simple</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interaktive Karte der spanischen Provinzen und Comarcas mit GeoJSON-Daten">
+    <meta name="author" content="gorrthegod">
+    <title>Spanische Comarcas - Interaktive Karte</title>
+
     <script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
     <script src="goe-map.js"></script>
-   <link rel="stylesheet" href="main.css">  
-      <!-- jsFiddle will insert css and js -->
+    <link rel="stylesheet" href="main.css">
   </head>
 
   <body>
-    <div id="map"></div>
-    <div id="info-box">?</div>
-    <!-- 
-     The `defer` attribute causes the callback to execute after the full HTML
-     document has been parsed. For non-blocking uses, avoiding race conditions,
-     and consistent behavior across browsers, consider loading using Promises
-     with https://www.npmjs.com/package/@googlemaps/js-api-loader.
+    <main>
+      <div id="map" role="application" aria-label="Interaktive Karte der spanischen Comarcas"></div>
+      <div id="info-box" role="status" aria-live="polite">Karte wird geladen...</div>
+    </main>
+
+    <!--
+      SICHERHEITSHINWEIS: Der Google Maps API-Schlüssel ist öffentlich sichtbar.
+      Für Produktionsumgebungen sollten HTTP Referrer Restrictions in der
+      Google Cloud Console aktiviert werden, um unbefugte Nutzung zu verhindern.
+      Siehe: https://developers.google.com/maps/api-security-best-practices
     -->
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDze09p6yD1fhztbhvg5XDleKcnDa4L9lQ&callback=initMap&v=weekly" defer></script>
   </body>
